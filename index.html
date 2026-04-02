@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vigilantes Digitais | Nexus Framework</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Inter:wght@400;600;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --accent: #8b5cf6;
+            --bg-body: #020105;
+            --glass: rgba(10, 5, 20, 0.7);
+            --text-main: #e2e8f0;
+            --text-muted: rgba(226, 232, 240, 0.6);
+            --card-border: rgba(255, 255, 255, 0.05);
+            --input-bg: rgba(255, 255, 255, 0.03);
+        }
+
+        /* Ajustes de Visibilidade para o Modo Claro */
+        body.light-mode {
+            --bg-body: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.95);
+            --text-main: #0f172a; /* Azul escuro quase preto para contraste máximo */
+            --text-muted: #475569; /* Cinza escuro para subtextos legíveis */
+            --card-border: rgba(15, 23, 42, 0.15);
+            --input-bg: rgba(15, 23, 42, 0.05);
+        }
+
+        /* Temas Dinâmicos */
+        .theme-default { --accent: #8b5cf6; }
+        .theme-violencia { --accent: #ef4444; }
+        .theme-descarte { --accent: #10b981; }
+        .theme-corrupcao { --accent: #f59e0b; }
+        .theme-maus { --accent: #d946ef; }
+        .theme-iluminacao { --accent: #facc15; }
+        .theme-transito { --accent: #3b82f6; }
+        .theme-animais { --accent: #ec4899; }
+        .theme-infra { --accent: #3b82f6; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: background-color 0.8s cubic-bezier(0.4, 0, 0.2, 1), color 0.5s ease;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-heading { font-family: 'Space Grotesk', sans-serif; }
+
+        /* Background Dinâmico */
+        .ambient-glow {
+            position: fixed;
+            top: var(--mouse-y, 50%);
+            left: var(--mouse-x, 50%);
+            transform: translate(-50%, -50%);
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+            filter: blur(120px);
+            opacity: 0.15;
+            z-index: -2;
+            transition: background 1s ease, top 0.3s ease, left 0.3s ease;
+            pointer-events: none;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Glitch Text */
+        .glitch-text {
+            position: relative;
+            display: inline-block;
+        }
+        .glitch-text::before, .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0.8;
+        }
+        .glitch-text:hover::before {
+            animation: glitch-anim 0.3s infinite;
+            color: #ff00c1;
+            z-index: -1;
+        }
+        .glitch-text:hover::after {
+            animation: glitch-anim-2 0.3s infinite;
+            color: #00fff9;
+            z-index: -2;
+        }
+
+        @keyframes glitch-anim {
+            0% { transform: translate(0); }
+            20% { transform: translate(-3px, 3px); }
+            40% { transform: translate(-3px, -3px); }
+            60% { transform: translate(3px, 3px); }
+            80% { transform: translate(3px, -3px); }
+            100% { transform: translate(0); }
+        }
+        @keyframes glitch-anim-2 {
+            0% { transform: translate(0); }
+            20% { transform: translate(3px, -3px); }
+            40% { transform: translate(3px, 3px); }
+            60% { transform: translate(-3px, -3px); }
+            80% { transform: translate(-3px, 3px); }
+            100% { transform: translate(0); }
+        }
+
+        .btn-genesis {
+            background: var(--accent);
+            color: white;
+            position: relative;
+            isolation: isolate;
+            transition: all 0.4s;
+            overflow: hidden;
+        }
+        .btn-genesis::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+        .btn-genesis:hover::after { transform: translateX(100%); }
+        .btn-genesis:hover {
+            box-shadow: 0 0 40px var(--accent);
+            letter-spacing: 0.2em;
+        }
+
+        .scan-bar {
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(to bottom, transparent, var(--accent), transparent);
+            position: absolute;
+            opacity: 0.1;
+            top: -100px;
+            animation: scan-move 4s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes scan-move {
+            0% { top: -100px; }
+            100% { top: 100%; }
+        }
+
+        #logo-icon {
+            animation: lightning-surge 2.6s ease-in-out infinite, bolt-glow 3.4s ease-in-out infinite, bolt-flicker 1.8s steps(2, end) infinite;
+            transform-origin: center;
+            z-index: 1;
+        }
+        .logo-trail-wrap::before {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 4px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.8), rgba(139,92,246,0.0));
+            top: 50%;
+            left: -36px;
+            transform: translateY(-50%) skewY(-10deg);
+            opacity: 0.8;
+            border-radius: 999px;
+            filter: blur(3px);
+            animation: trail-swipe 1.5s ease-in-out infinite;
+        }
+        @keyframes trail-swipe {
+            0% { opacity: 0; transform: translate(-12px, -50%) skewY(-10deg) scaleX(0.2); }
+            20% { opacity: 0.8; transform: translate(-16px, -50%) skewY(-10deg) scaleX(1); }
+            60% { opacity: 0.5; transform: translate(-32px, -50%) skewY(-10deg) scaleX(0.9); }
+            100% { opacity: 0; transform: translate(-48px, -50%) skewY(-10deg) scaleX(0.6); }
+        }
+        @keyframes lightning-surge {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            10% { transform: rotate(8deg) scale(1.08); }
+            20% { transform: rotate(-8deg) scale(1.05); }
+            35% { transform: rotate(10deg) scale(1.1); }
+            48% { transform: rotate(-6deg) scale(1.04); }
+            65% { transform: rotate(6deg) scale(1.06); }
+            80% { transform: rotate(-2deg) scale(1.03); }
+            90% { transform: rotate(2deg) scale(1.05); }
+        }
+        @keyframes bolt-glow {
+            0%, 15%, 100% { filter: drop-shadow(0 0 0 rgba(255,255,255,0)); }
+            18%, 22%, 45%, 55%, 72%, 78%, 92% { filter: drop-shadow(0 0 24px rgba(255,255,255,0.9)) drop-shadow(0 0 50px rgba(139,92,246,0.4)); }
+        }
+        @keyframes bolt-flicker {
+            0%, 10%, 20%, 30%, 40%, 50%, 60%, 70%, 80%, 90%, 100% { opacity: 1; }
+            5%, 15%, 25%, 35%, 47%, 53%, 67%, 75%, 88%, 95% { opacity: 0.7; }
+        }
+
+        .float-anim { animation: float 6s ease-in-out infinite; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #scroll-progress {
+            position: fixed;
+            top: 0; left: 0; height: 3px;
+            background: var(--accent);
+            z-index: 100;
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        .utility-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .utility-btn:hover { transform: scale(1.1) translateY(-5px); }
+        
+        .panic-btn { background: #ef4444; color: white; }
+        .theme-btn { 
+            background: var(--glass); 
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+        }
+
+        /* Estilização de Inputs para contraste */
+        input::placeholder, textarea::placeholder {
+            color: var(--text-muted);
+            opacity: 0.8;
+        }
+
+        body.light-mode input, body.light-mode textarea {
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body class="theme-default">
+
+    <div id="scroll-progress"></div>
+    <div class="ambient-glow" id="glow"></div>
+
+    <!-- Botões de Utilidade Fixos -->
+    <div class="fixed bottom-8 right-8 z-[200] flex flex-col gap-4">
+        <button onclick="toggleTheme()" class="utility-btn theme-btn" title="Alternar Modo">
+            <i data-lucide="moon" id="theme-icon" class="w-6 h-6"></i>
+        </button>
+        <button onclick="panicExit()" class="utility-btn panic-btn" title="Saída de Emergência (ESC)">
+            <i data-lucide="shield-alert" class="w-6 h-6"></i>
+        </button>
+    </div>
+
+    <!-- Navegação -->
+    <nav class="fixed top-0 w-full z-50 p-6 pointer-events-none">
+        <div class="max-w-7xl mx-auto flex justify-between items-center glass-card px-8 py-4 rounded-[30px] pointer-events-auto">
+            <div class="flex items-center gap-4 cursor-pointer group" onclick="navigate('home')">
+                <div class="relative w-20 h-20 rounded-full flex items-center justify-center border border-white/10 group-hover:scale-110 transition-all duration-500 shadow-[0_0_40px_rgba(139,92,246,0.35)] bg-gradient-to-br from-violet-500/20 via-fuchsia-500/10 to-cyan-400/10 overflow-hidden">
+                    <span class="absolute inset-0 rounded-full bg-gradient-to-br from-violet-400/20 via-transparent to-fuchsia-400/30 blur-2xl opacity-70"></span>
+                    <span class="absolute inset-0 rounded-full border border-white/10 opacity-30"></span>
+                    <span class="absolute -left-3 -top-3 w-10 h-10 rounded-full bg-amber-300/20 blur-2xl"></span>
+                    <span class="absolute -right-3 bottom-3 w-8 h-8 rounded-full bg-cyan-200/20 blur-2xl"></span>
+                    <div class="relative w-14 h-14 rounded-full bg-black/20 flex items-center justify-center logo-trail-wrap">
+                        <svg id="logo-icon" viewBox="0 0 24 24" class="relative w-10 h-10 text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.45)]" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z" fill="currentColor"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="leading-tight">
+                    <span class="block font-heading font-black text-xl uppercase italic tracking-tighter">Vigilantes <span style="color: var(--accent)" id="brand-accent">Digitais</span></span>
+                    <span class="text-[8px] font-black opacity-40 uppercase tracking-[0.5em]">Protocolo v7.0 Nexus</span>
+                </div>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8">
+                <button onclick="navigate('operation')" class="text-[10px] font-black uppercase tracking-widest opacity-80 hover:opacity-100 transition-colors">Operação</button>
+                <button onclick="navigate('track')" class="text-[10px] font-black uppercase tracking-widest opacity-80 hover:opacity-100 transition-colors">Rastreio</button>
+                <button onclick="navigate('categories')" class="btn-genesis px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest text-white">Denunciar</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-32 min-h-screen">
+        
+        <!-- HOME PAGE -->
+        <section id="page-home" class="px-6">
+            <div class="max-w-5xl mx-auto text-center py-20 reveal active">
+                <div class="inline-flex items-center gap-3 bg-white/5 border border-white/10 px-6 py-2 rounded-full mb-12 float-anim" style="background: var(--input-bg)">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background-color: var(--accent)"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2" style="background-color: var(--accent)"></span>
+                    </span>
+                    <span class="text-[10px] font-black uppercase tracking-[0.3em] opacity-80">Nódulo São Paulo Ativo</span>
+                </div>
+                
+                <h1 class="text-7xl md:text-[130px] font-heading font-black uppercase italic leading-[0.8] tracking-tighter mb-12">
+                    Cidadania <br> 
+                    <span style="color: var(--accent)" class="glitch-text transition-all duration-700" data-text="Codificada">Codificada.</span>
+                </h1>
+                
+                <p class="text-lg md:text-2xl max-w-2xl mx-auto leading-relaxed mb-16 italic font-medium opacity-80" style="color: var(--text-main)">
+                    Sistema de denúncias anônimas. Permitir que cidadãos façam denúncias com segurança, sem necessidade de identificação, de forma organizada e responsável.
+                </p>
+
+                <div class="flex flex-wrap justify-center gap-8 mb-12">
+                    <button onclick="navigate('categories')" class="btn-genesis px-14 py-7 rounded-3xl font-black text-xs uppercase tracking-[0.4em] shadow-2xl">Iniciar Terminal</button>
+                    <button onclick="navigate('track')" class="glass-card px-14 py-7 rounded-3xl font-black text-xs uppercase tracking-[0.4em] hover:bg-white/10">Verificar Status</button>
+                </div>
+
+                <div class="max-w-4xl mx-auto glass-card p-10 rounded-[50px] border border-white/10 bg-white/5">
+                    <span class="text-xs uppercase tracking-[0.4em] opacity-60">Objetivo do site</span>
+                    <h3 class="text-4xl font-heading font-black uppercase italic mt-4">Denunciar com segurança e privacidade</h3>
+                    <p class="mt-6 text-base leading-relaxed opacity-80">Este sistema foi desenvolvido para acolher denúncias anônimas, permitindo que quem vê irregularidades faça sua parte sem expor sua identidade. O site organiza informações, localizações e evidências para que cada caso possa ser tratado com responsabilidade.</p>
+                </div>
+
+            </div>
+                <div class="glass-card p-14 rounded-[60px] border border-white/10 bg-white/5 shadow-[0_20px_60px_-30px_rgba(139,92,246,0.7)]">
+                    <div class="flex flex-col gap-12 lg:flex-row lg:items-center">
+                        <div class="flex-1">
+                            <span class="text-sm uppercase tracking-[0.4em] opacity-60">Por que denunciar?</span>
+                            <h3 class="text-5xl font-heading font-black uppercase italic mt-6">Seu ato importa e você não está sozinho.</h3>
+                            <p class="mt-8 text-lg leading-relaxed opacity-80">Cada alerta enviado pela comunidade ajuda a mapear riscos reais, expor abusos e fortalecer a pressão para mudança. Denunciar é dar voz a quem perde espaços seguros, e o sistema entra em ação para apoiar quem faz a diferença.</p>
+                        </div>
+                        <div class="flex-1 bg-black/20 p-10 rounded-[40px] border border-white/10">
+                            <div class="mb-8">
+                                <h4 class="text-2xl font-black uppercase mb-3">Você não está sozinho</h4>
+                                <p class="text-sm leading-relaxed opacity-70">A plataforma conecta suas denúncias com outras pessoas da sua região, criando um índice coletivo que revela padrões e torna as ações mais eficazes.</p>
+                            </div>
+                            <div class="space-y-6">
+                                <div>
+                                    <span class="text-xs uppercase tracking-[0.4em] opacity-60">Impacto</span>
+                                    <p class="mt-3 text-sm opacity-80">Sua denúncia ajuda a priorizar recursos e acelera a resposta de fiscalização.</p>
+                                </div>
+                                <div>
+                                    <span class="text-xs uppercase tracking-[0.4em] opacity-60">Confiança</span>
+                                    <p class="mt-3 text-sm opacity-80">O sistema protege sua identidade e conecta você a um fluxo seguro de ações cívicas.</p>
+                                </div>
+                                <div>
+                                    <span class="text-xs uppercase tracking-[0.4em] opacity-60">Rede</span>
+                                    <p class="mt-3 text-sm opacity-80">Você faz parte de uma comunidade de vigilância que não aceita abandono e exige transparência.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATEGORIES -->
+        <section id="page-categories" class="hidden px-6 py-20 reveal">
+            <div class="max-w-6xl mx-auto text-center">
+                <p class="text-sm uppercase tracking-[0.4em] opacity-60 mb-4">Selecione a categoria para preencher os campos corretos</p>
+                <h2 class="text-6xl font-heading font-black uppercase italic mb-8">Vetores de <span style="color: var(--accent)">Incidente</span></h2>
+                <p class="max-w-3xl mx-auto text-sm leading-relaxed opacity-70 mb-16">Cada categoria indica o tipo de informação que você deve enviar no formulário: local, evidências e descrição do ocorrido.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 text-center">
+                    <div onclick="openTheme('violencia', 'Violência')" class="glass-card p-14 rounded-[50px] border-b-4 border-red-500/20 hover:border-red-500 cursor-pointer group">
+                        <i data-lucide="flame" class="text-red-500 w-14 h-14 mb-8 mx-auto group-hover:animate-pulse"></i>
+                        <h4 class="text-2xl font-black uppercase mb-2">Violência</h4>
+                        <p class="text-sm opacity-70">Conte onde ocorreu, que tipo de agressão houve e se há testemunhas ou vítimas.</p>
+                    </div>
+                    <div onclick="openTheme('descarte', 'Descarte irregular')" class="glass-card p-14 rounded-[50px] border-b-4 border-emerald-500/20 hover:border-emerald-500 cursor-pointer group">
+                        <i data-lucide="trash-2" class="text-emerald-500 w-14 h-14 mb-8 mx-auto group-hover:animate-bounce"></i>
+                        <h4 class="text-2xl font-black uppercase mb-2">Descarte irregular</h4>
+                        <p class="text-sm opacity-70">Descreva o ponto de descarte, tipo de resíduo e se há imagens ou provas anexadas.</p>
+                    </div>
+                    <div onclick="openTheme('corrupcao', 'Corrupção')" class="glass-card p-14 rounded-[50px] border-b-4 border-amber-500/20 hover:border-amber-500 cursor-pointer group">
+                        <i data-lucide="shield-off" class="text-amber-500 w-14 h-14 mb-8 mx-auto group-hover:rotate-180 transition-transform duration-700"></i>
+                        <h4 class="text-2xl font-black uppercase mb-2">Corrupção</h4>
+                        <p class="text-sm opacity-70">Informe o local, os envolvidos e qualquer documento, foto ou áudio que comprove o caso.</p>
+                    </div>
+                    <div onclick="openTheme('maus', 'Maus-tratos')" class="glass-card p-14 rounded-[50px] border-b-4 border-fuchsia-500/20 hover:border-fuchsia-500 cursor-pointer group">
+                        <i data-lucide="heart-crack" class="text-fuchsia-500 w-14 h-14 mb-8 mx-auto group-hover:animate-pulse"></i>
+                        <h4 class="text-2xl font-black uppercase mb-2">Maus-tratos</h4>
+                        <p class="text-sm opacity-70">Relate a espécie de abuso, local e testemunhas, além de imagens quando possível.</p>
+                    </div>
+                    <div onclick="openTheme('iluminacao', 'Iluminação pública')" class="glass-card p-14 rounded-[50px] border-b-4 border-yellow-400/20 hover:border-yellow-400 cursor-pointer group">
+                        <i data-lucide="sun" class="text-yellow-400 w-14 h-14 mb-8 mx-auto group-hover:animate-bounce"></i>
+                        <h4 class="text-2xl font-black uppercase mb-2">Iluminação pública</h4>
+                        <p class="text-sm opacity-70">Digite a rua, bairro e ponto de referência onde o poste está apagado ou danificado.</p>
+                    </div>
+                    <div onclick="openTheme('transito', 'Trânsito')" class="glass-card p-14 rounded-[50px] border-b-4 border-sky-500/20 hover:border-sky-500 cursor-pointer group">
+                        <i data-lucide="truck" class="text-sky-500 w-14 h-14 mb-8 mx-auto group-hover:animate-bounce"></i>
+                        <h4 class="text-2xl font-black uppercase mb-2">Trânsito</h4>
+                        <p class="text-sm opacity-70">Descreva a infração, a condição da via e o local exato onde o problema ocorreu.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- OPERATION -->
+        <section id="page-operation" class="hidden px-6 py-20 reveal">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-16">
+                    <p class="text-sm uppercase tracking-[0.4em] opacity-60 mb-4">Operação | Núcleo de Comando</p>
+                    <h2 class="text-6xl font-heading font-black uppercase italic">Matriz de <span style="color: var(--accent)">Operação</span></h2>
+                    <p class="max-w-3xl mx-auto text-sm leading-relaxed opacity-70 mt-6">Pilote a vigilância cívica com visão estratégica, prioridades táticas e alertas em tempo real.</p>
+                </div>
+                <div class="grid gap-8 lg:grid-cols-3">
+                    <div onclick="openOperationDetail('monitoramento')" class="glass-card p-12 rounded-[50px] group cursor-pointer border border-white/10 hover:border-current transition-colors hover:-translate-y-1">
+                        <i data-lucide="radio" class="text-violet-400 w-14 h-14 mb-8 mx-auto group-hover:animate-spin"></i>
+                        <h4 class="text-2xl font-black uppercase mb-2">Monitoramento</h4>
+                        <p class="text-sm opacity-70">Visão contínua das áreas sensíveis e rede de notificações ativa.</p>
+                    </div>
+                    <div onclick="openOperationDetail('prioridade')" class="glass-card p-12 rounded-[50px] group cursor-pointer border border-white/10 hover:border-current transition-colors hover:-translate-y-1">
+                        <i data-lucide="target" class="text-emerald-400 w-14 h-14 mb-8 mx-auto group-hover:scale-110 transition-transform"></i>
+                        <h4 class="text-2xl font-black uppercase mb-2">Prioridade</h4>
+                        <p class="text-sm opacity-70">Classificação instantânea de incidentes para resposta imediata.</p>
+                    </div>
+                    <div onclick="openOperationDetail('rede')" class="glass-card p-12 rounded-[50px] group cursor-pointer border border-white/10 hover:border-current transition-colors hover:-translate-y-1">
+                        <i data-lucide="users" class="text-sky-400 w-14 h-14 mb-8 mx-auto group-hover:translate-y-[-4px] transition-transform"></i>
+                        <h4 class="text-2xl font-black uppercase mb-2">Rede</h4>
+                        <p class="text-sm opacity-70">Conexão com agentes locais e contrapartes para ação coordenada.</p>
+                    </div>
+                </div>
+                <div id="operationDetail" class="glass-card p-12 rounded-[60px] border border-white/10 mt-10 hidden">
+                    <div class="flex items-center justify-between gap-6">
+                        <div>
+                            <span class="text-sm uppercase tracking-[0.3em] opacity-60">Painel de Operação</span>
+                            <h3 id="operationDetailTitle" class="text-4xl font-heading font-black uppercase italic mt-4">Selecione um item</h3>
+                        </div>
+                        <button onclick="hideOperationDetail()" class="text-xs uppercase tracking-[0.4em] opacity-70 hover:opacity-100">Fechar</button>
+                    </div>
+                    <div id="operationDetailText" class="mt-8 grid gap-4 text-sm leading-relaxed opacity-80"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACK -->
+        <section id="page-track" class="hidden px-6 py-20 reveal">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-16">
+                    <p class="text-sm uppercase tracking-[0.4em] opacity-60 mb-4">Rastreio | Status do Protocolo</p>
+                    <h2 class="text-6xl font-heading font-black uppercase italic"> 
+                        <span style="color: var(--accent)">Status</span></h2>
+                    <p class="max-w-3xl mx-auto text-sm leading-relaxed opacity-70 mt-6">Insira o protocolo para ver o fluxo de análise e descubra em que etapa seu alerta está: recebida, em análise, encaminhada ou concluída.</p>
+                </div>
+                <div class="glass-card p-12 rounded-[50px] border border-white/10 bg-white/5">
+                    <div class="grid gap-10 lg:grid-cols-[1.5fr_1fr]">
+                        <div>
+                            <label class="text-sm uppercase tracking-[0.3em] opacity-70">Código do Protocolo</label>
+                            <div class="mt-4 flex gap-4 flex-col sm:flex-row">
+                                <input id="protocolInput" type="text" placeholder="GEN-1234" class="flex-1 bg-transparent border border-current rounded-3xl p-5 outline-none focus:border-white transition-all" style="background: var(--input-bg); border-color: var(--card-border)">
+                                <button type="button" onclick="checkProtocol()" class="btn-genesis px-8 py-5 rounded-3xl font-black uppercase tracking-[0.4em] text-sm">Verificar</button>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-white/10 p-6 rounded-3xl border border-white/10">
+                                <span class="text-xs uppercase opacity-50 tracking-[0.3em]">Último checkpoint</span>
+                                <p id="trackStatusTitle" class="mt-3 font-black text-2xl">Aguardando protocolo</p>
+                                <p id="trackStatusText" class="mt-2 text-sm opacity-70">Insira o código para ver o atual status do seu alerta.</p>
+                            </div>
+                            <div class="bg-white/10 p-6 rounded-3xl border border-white/10">
+                                <span class="text-xs uppercase opacity-50 tracking-[0.3em]">Progresso do fluxo</span>
+                                <div class="mt-4 grid gap-3">
+                                    <div class="h-3 rounded-full bg-white/10 overflow-hidden"><div id="trackProgressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-500"></div></div>
+                                    <p id="trackProgressText" class="text-sm opacity-70">Nenhuma consulta realizada ainda.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="trackResult" class="mt-10 hidden bg-black/10 p-6 rounded-3xl border border-white/10 text-sm opacity-80"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FORM -->
+        <section id="page-form" class="hidden px-6 py-20 reveal">
+            <div class="max-w-4xl mx-auto glass-card rounded-[70px] overflow-hidden border-t-[10px] transition-all duration-1000" id="form-border">
+                <div class="p-12 md:p-24 relative">
+                    <div class="scan-bar"></div>
+                    <h3 class="text-5xl font-heading font-black uppercase italic mb-6" id="form-title">Relatório</h3>
+                    <p class="text-sm uppercase tracking-[0.3em] opacity-60 mb-10"></p>
+                    <form id="complaintForm" class="grid gap-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <input type="text" name="bairro" placeholder="Bairro" class="w-full bg-transparent border-b border-current p-5 outline-none focus:border-white transition-all text-base font-semibold" style="background: var(--input-bg); border-color: var(--card-border)" required>
+                            <input type="text" name="rua" placeholder="Rua" class="w-full bg-transparent border-b border-current p-5 outline-none focus:border-white transition-all text-base font-semibold" style="background: var(--input-bg); border-color: var(--card-border)" required>
+                        </div>
+                        <input type="text" name="referencia" placeholder="Ponto de referência" class="w-full bg-transparent border-b border-current p-5 outline-none focus:border-white transition-all text-base font-semibold" style="background: var(--input-bg); border-color: var(--card-border)" required>
+                        <textarea rows="5" name="descricao" placeholder="Descreva os fatos com precisão..." class="w-full bg-transparent border border-current rounded-3xl p-8 outline-none focus:border-white transition-all resize-none font-medium italic" style="background: var(--input-bg); border-color: var(--card-border)" required></textarea>
+                        <div class="grid gap-4">
+                            <label class="text-sm uppercase tracking-[0.3em] opacity-70">Anexar evidência</label>
+                            <input id="evidenceInput" type="file" accept="image/*,video/*,.pdf,.doc,.docx" multiple class="w-full bg-transparent border border-current rounded-3xl p-5 outline-none focus:border-white transition-all" style="background: var(--input-bg); border-color: var(--card-border)">
+                            <div id="evidencePreview" class="text-sm opacity-70 font-medium"></div>
+                        </div>
+                        <button type="submit" class="btn-genesis w-full py-8 rounded-[30px] font-black uppercase tracking-[0.5em] text-sm">Transmitir Alerta</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-privacy" class="hidden px-6 py-20 reveal">
+            <div class="max-w-6xl mx-auto">
+                <div class="glass-card p-16 rounded-[70px] border border-white/10 bg-white/5">
+                    <span class="text-xs uppercase tracking-[0.4em] opacity-60">Privacidade</span>
+                    <h2 class="text-5xl font-heading font-black uppercase italic mt-6">Dados Privados e apoio seguro</h2>
+                    <p class="mt-8 text-lg leading-relaxed opacity-80">Aqui, suas denúncias são tratadas com total confidencialidade. O sistema gera protocolo automático, protege sua identidade e permite acompanhamento seguro do status do caso.</p>
+                    <div class="mt-10 flex flex-wrap gap-4">
+                        <button onclick="navigate('home')" class="btn-genesis px-8 py-4 rounded-3xl text-xs uppercase tracking-[0.4em] font-black">Voltar</button>
+                        <button onclick="navigate('track')" class="glass-card px-8 py-4 rounded-3xl text-xs uppercase tracking-[0.4em] font-black hover:bg-white/10">Ver rastreio</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-40 border-t border-white/5 bg-black/5 py-32 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col gap-6 items-center justify-between sm:flex-row">
+            <div class="text-center sm:text-left opacity-30 text-[10px] font-black uppercase tracking-[1em]">
+                SISTEMA OPERATIVO VIGILANTES // NEXUS CORE
+            </div>
+            <button onclick="navigate('privacy')" class="btn-genesis px-8 py-4 rounded-3xl text-xs uppercase tracking-[0.4em] font-black">Saiba mais</button>
+        </div>
+    </footer>
+
+    <!-- MODAL SUCESSO -->
+    <div id="successModal" class="fixed inset-0 z-[110] bg-black/90 backdrop-blur-xl hidden items-center justify-center p-6">
+        <div class="glass-card p-16 max-w-md w-full text-center rounded-[70px] border-t-4 border-green-500">
+            <i data-lucide="check" class="text-green-500 w-16 h-16 mx-auto mb-8"></i>
+            <h4 class="text-4xl font-black uppercase italic mb-6">Sinal Injetado</h4>
+            <div class="bg-white/10 p-6 rounded-3xl font-mono text-xl font-black mb-8 border border-white/10 tracking-widest" id="protocol">---</div>
+            <button onclick="closeSuccess()" class="w-full btn-genesis py-6 rounded-3xl font-black uppercase text-xs">Desconectar</button>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        document.addEventListener('mousemove', e => {
+            const x = (e.clientX / window.innerWidth) * 100;
+            const y = (e.clientY / window.innerHeight) * 100;
+            document.documentElement.style.setProperty('--mouse-x', x + '%');
+            document.documentElement.style.setProperty('--mouse-y', y + '%');
+        });
+
+        function panicExit() {
+            window.location.href = "https://www.google.com";
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === "Escape") panicExit();
+        });
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            body.classList.toggle('light-mode');
+            
+            if (body.classList.contains('light-mode')) {
+                icon.setAttribute('data-lucide', 'sun');
+            } else {
+                icon.setAttribute('data-lucide', 'moon');
+            }
+            lucide.createIcons();
+            updateTheme();
+        }
+
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("scroll-progress").style.width = scrolled + "%";
+            
+            document.querySelectorAll('.reveal').forEach(el => {
+                if (el.getBoundingClientRect().top < window.innerHeight - 100) el.classList.add('active');
+            });
+        });
+
+        function navigate(pageId) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('page-' + pageId).classList.remove('hidden');
+            updateTheme();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openTheme(theme, title) {
+            const isLight = document.body.classList.contains('light-mode');
+            document.body.className = (isLight ? 'light-mode ' : '') + 'theme-' + theme;
+            document.getElementById('form-title').innerText = title;
+            
+            const borderMap = {
+                'violencia': 'border-red-500 shadow-[0_0_50px_rgba(239,68,68,0.2)]',
+                'descarte': 'border-emerald-500 shadow-[0_0_50px_rgba(16,185,129,0.2)]',
+                'corrupcao': 'border-amber-500 shadow-[0_0_50px_rgba(245,158,11,0.2)]',
+                'maus': 'border-fuchsia-500 shadow-[0_0_50px_rgba(212,70,239,0.2)]',
+                'iluminacao': 'border-yellow-400 shadow-[0_0_50px_rgba(250,204,21,0.2)]',
+                'transito': 'border-sky-500 shadow-[0_0_50px_rgba(59,130,246,0.2)]'
+            };
+            document.getElementById('form-border').className = `max-w-4xl mx-auto glass-card rounded-[70px] overflow-hidden border-t-[10px] transition-all duration-1000 ${borderMap[theme] || 'border-violet-600'}`;
+            
+            updateTheme();
+            navigate('form');
+        }
+
+        function showFeature(feature) {
+            const featureMap = {
+                'manto': {
+                    title: 'Manto Digital',
+                    description: 'Núcleo de ofuscação em ação. Proteja seus dados e mantenha a identidade enterrada enquanto monitora áreas críticas em silêncio. Denunciar ajuda a expor padrões, reforçar a comunidade e garantir que você não esteja sozinho contra as falhas do sistema.',
+                },
+                'motor': {
+                    title: 'Motor de IA',
+                    description: 'Análise preditiva e triagem inteligente: prioriza incidentes para resposta rápida, reduz falsos positivos e acelera decisões. Quando você denuncia, a inteligência do sistema trabalha para amplificar sua voz e proteger outras pessoas na mesma situação.',
+                },
+                'geo': {
+                    title: 'Geo-Impacto',
+                    description: 'Mapa de calor com pontos de pressão. Identifica zonas de risco, falhas de infraestrutura e clusters de denúncia em tempo real. Cada alerta alimenta o mapa e mostra que a comunidade está unida na busca por mudanças reais.',
+                }
+            };
+            const selected = featureMap[feature] || featureMap.manto;
+            document.getElementById('featureTitle').innerText = selected.title;
+            document.getElementById('featureDescription').innerText = selected.description;
+            document.getElementById('featurePanel').classList.remove('hidden');
+            navigate('home');
+        }
+
+        function hideFeaturePanel() {
+            document.getElementById('featurePanel').classList.add('hidden');
+        }
+
+        function openOperationDetail(section) {
+            const detailMap = {
+                'monitoramento': {
+                    title: 'Monitoramento Avançado',
+                    text: 'Câmeras distribuídas, checkpoints contínuos e sensor de anomalia. Clique no botão abaixo para disparar um alerta silencioso ou consultar rotas de fiscalização.',
+                },
+                'prioridade': {
+                    title: 'Prioridade Tática',
+                    text: 'Impacto, gravidade e tempo real são avaliados automaticamente. A inteligência classifica o caso e sugere deslocamento imediato quando necessário.',
+                },
+                'rede': {
+                    title: 'Rede de Vigilância',
+                    text: 'Conecta agentes, voluntários e controladores. Compartilha briefing, status operacional e zonas de intervenção imediata.',
+                }
+            };
+            const selected = detailMap[section] || detailMap.monitoramento;
+            document.getElementById('operationDetailTitle').innerText = selected.title;
+            document.getElementById('operationDetailText').innerText = selected.text;
+            document.getElementById('operationDetail').classList.remove('hidden');
+            navigate('operation');
+        }
+
+        function hideOperationDetail() {
+            document.getElementById('operationDetail').classList.add('hidden');
+        }
+
+        function checkProtocol() {
+            const input = document.getElementById('protocolInput');
+            const code = input.value.trim().toUpperCase();
+            const title = document.getElementById('trackStatusTitle');
+            const text = document.getElementById('trackStatusText');
+            const bar = document.getElementById('trackProgressBar');
+            const progressText = document.getElementById('trackProgressText');
+            const result = document.getElementById('trackResult');
+
+            if (!code.startsWith('GEN-') || code.length < 8) {
+                title.innerText = 'Protocolo inválido';
+                text.innerText = 'Use o formato GEN-1234 para consultar o status corretamente.';
+                bar.style.width = '0%';
+                progressText.innerText = 'Consulta não realizada.';
+                result.classList.add('hidden');
+                return;
+            }
+
+            const number = parseInt(code.split('-')[1], 10);
+            let statusTitle = '';
+            let statusText = '';
+            let progress = '0%';
+            let resultText = '';
+            let statusList = '';
+
+            if (number < 2000) {
+                statusTitle = 'Denúncia recebida';
+                statusText = 'O alerta foi registrado no sistema e aguarda triagem inicial.';
+                progress = '25%';
+                resultText = '<strong>Etapa:</strong> Denúncia recebida.';
+                statusList = '<li>✅ Denúncia recebida</li><li>⚪ Em análise</li><li>⚪ Encaminhada</li><li>⚪ Concluída</li>';
+            } else if (number < 4000) {
+                statusTitle = 'Em análise';
+                statusText = 'Seu caso já está sendo avaliado para verificar a veracidade e gravidade dos fatos.';
+                progress = '50%';
+                resultText = '<strong>Etapa:</strong> Em análise.';
+                statusList = '<li>✅ Denúncia recebida</li><li>✅ Em análise</li><li>⚪ Encaminhada</li><li>⚪ Concluída</li>';
+            } else if (number < 5000) {
+                statusTitle = 'Encaminhada';
+                statusText = 'O alerta foi repassado para a área responsável e está em fase de ação ou investigação.';
+                progress = '75%';
+                resultText = '<strong>Etapa:</strong> Encaminhada.';
+                statusList = '<li>✅ Denúncia recebida</li><li>✅ Em análise</li><li>✅ Encaminhada</li><li>⚪ Concluída</li>';
+            } else {
+                statusTitle = 'Concluída';
+                statusText = 'O protocolo já foi processado e o caso finalizado. A análise concluiu o ciclo de atendimento.';
+                progress = '100%';
+                resultText = '<strong>Etapa:</strong> Concluída.';
+                statusList = '<li>✅ Denúncia recebida</li><li>✅ Em análise</li><li>✅ Encaminhada</li><li>✅ Concluída</li>';
+                alert('Análise concluída: seu protocolo foi finalizado com sucesso.');
+            }
+
+            title.innerText = statusTitle;
+            text.innerText = statusText;
+            bar.style.width = progress;
+            progressText.innerText = `Progresso: ${progress}`;
+            result.classList.remove('hidden');
+            result.innerHTML = `${resultText}<br><br><strong>Fluxo atual:</strong><ul class="mt-3 ml-5 list-disc opacity-90">${statusList}</ul>`;
+        }
+
+        function updateTheme() {
+            const color = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+            const isLight = document.body.classList.contains('light-mode');
+            
+            document.getElementById('brand-accent').style.color = color;
+            const logo = document.getElementById('logo-icon');
+            // Garantir que o logo fique visível no modo claro se for branco
+            if(isLight) {
+                logo.classList.remove('text-white');
+                logo.style.color = color;
+            } else {
+                logo.classList.add('text-white');
+                logo.style.color = '';
+            }
+        }
+
+        const evidenceInput = document.getElementById('evidenceInput');
+        const evidencePreview = document.getElementById('evidencePreview');
+
+        evidenceInput.addEventListener('change', () => {
+            const files = Array.from(evidenceInput.files);
+            if (!files.length) {
+                evidencePreview.innerText = 'Nenhuma evidência selecionada.';
+                return;
+            }
+            evidencePreview.innerText = files.map(file => `• ${file.name}`).join('\n');
+        });
+
+        document.getElementById('complaintForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const token = `GEN-${Math.floor(1000 + Math.random() * 9000)}`;
+            document.getElementById('protocol').innerText = token;
+            document.getElementById('successModal').style.display = 'flex';
+        });
+
+        function closeSuccess() {
+            document.getElementById('successModal').style.display = 'none';
+            navigate('home');
+        }
+    </script>
+</body>
+</html>
